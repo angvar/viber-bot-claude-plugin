@@ -1,8 +1,8 @@
-# Privacy Policy: Viber Connector for Claude
+# Privacy Policy: Connector for Viber
 
 *Last updated: 28 November 2026*
 
-This policy covers the **Viber Connector for Claude** ("the connector"), an open-source plugin that runs on your own computer. It is unofficial and not affiliated with Rakuten Viber or Anthropic.
+This policy covers the **Connector for Viber** plugin for Claude ("the connector"), an open-source plugin that runs on your own computer. It is unofficial and not affiliated with Rakuten Viber or Anthropic.
 
 ## Who is responsible
 

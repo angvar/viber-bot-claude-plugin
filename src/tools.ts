@@ -52,8 +52,8 @@ function wrap<A>(fn: (args: A) => Promise<CallToolResult>): (args: A) => Promise
 }
 
 const SETUP_MESSAGE =
-  'No Viber bot token is configured. In Claude Code, run `/plugin`, open the viber-connector plugin and choose Configure ' +
-  '(or `/plugin configure viber-connector@<marketplace>`), paste the bot token, and restart the session. ' +
+  'No Viber bot token is configured. In Claude Code, run `/plugin`, open the connector-for-viber plugin and choose Configure ' +
+  '(or `/plugin configure connector-for-viber@<marketplace>`), paste the bot token, and restart the session. ' +
   'The token is in the Viber Partners portal (your bot > Info) or in the Viber app under More > Settings > Bots > Edit Info. ' +
   'Hosts that cannot show plugin settings yet (such as Cowork) cannot use the bot tools; viber_share_draft works without a token.'
 

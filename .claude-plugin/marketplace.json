@@ -9,7 +9,7 @@
   },
   "plugins": [
     {
-      "name": "viber-connector",
+      "name": "connector-for-viber",
       "source": "./plugin",
       "description": "Answer messages sent to your Viber bot from Claude, and draft personal Viber messages that you send with one tap.",
       "category": "communication"

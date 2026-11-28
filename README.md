@@ -1,6 +1,6 @@
-# Viber Connector for Claude: source repository
+# Connector for Viber: source repository
 
-This repository holds the **Viber Connector** plugin for Claude, published by [AVSec Advisory](https://avsecadvisory.eu). The plugin itself, with its user documentation, is in [`plugin/`](plugin/):
+This repository holds the **Connector for Viber** plugin for Claude, published by [AVSec Advisory](https://avsecadvisory.eu). The plugin itself, with its user documentation, is in [`plugin/`](plugin/):
 
 - **What it does, setup, tools:** [plugin/README.md](plugin/README.md)
 - **Privacy policy:** [plugin/PRIVACY.md](plugin/PRIVACY.md)
@@ -12,7 +12,7 @@ Unofficial: not affiliated with, endorsed by, or supported by Rakuten Viber.
 
 ```
 /plugin marketplace add angvar/viber-bot-claude-plugin
-/plugin install viber-connector@avsec-plugins
+/plugin install connector-for-viber@avsec-plugins
 ```
 
 ## Layout

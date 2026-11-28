@@ -1,4 +1,4 @@
-# Viber Connector for Claude (unofficial)
+# Connector for Viber (unofficial)
 
 **Bot accounts.** Read what people send to your Viber bot and answer them from Claude: summarise unread chats, draft and send replies, send pictures, files, locations and contact cards, or broadcast to subscribers. It runs on your own computer, talks to the official [Viber REST Bot API](https://developers.viber.com/docs/api/rest-bot-api/) with your own bot token, and keeps incoming messages in a private local inbox. There is no developer server in between.
 
@@ -44,11 +44,11 @@ Personal drafts need only Viber Desktop (or Viber on your phone). The bot featur
 
 ## Install
 
-From the Claude plugin directory, search for **Viber Connector**. Or install from this repository:
+From the Claude plugin directory, search for **Connector for Viber**. Or install from this repository:
 
 ```
 /plugin marketplace add angvar/viber-bot-claude-plugin
-/plugin install viber-connector@avsec-plugins
+/plugin install connector-for-viber@avsec-plugins
 ```
 
 When Claude Code asks for the plugin settings, paste your **Viber bot token**. Claude keeps it in your system's secure storage. Restart the session, then ask:
@@ -69,7 +69,7 @@ The bundled `setup` skill checks each step and tells you what is missing.
 | Keep messages for (days) | `30` | Local inbox retention |
 | Automatic welcome message | none | Sent when someone opens a chat with the bot |
 
-Change them later with `/plugin configure viber-connector@avsec-plugins`.
+Change them later with `/plugin configure connector-for-viber@avsec-plugins`.
 
 ## How receiving works
 
@@ -145,7 +145,7 @@ Ask Claude to run `viber_get_status`, or use the `setup` skill. Common fixes:
 
 | Problem | Fix |
 |---|---|
-| `invalidAuthToken` | Re-enter the token: `/plugin configure viber-connector@avsec-plugins` |
+| `invalidAuthToken` | Re-enter the token: `/plugin configure connector-for-viber@avsec-plugins` |
 | `receiverNotSubscribed` | That person must message the bot first |
 | Nothing arrives | Install `cloudflared` or set a public webhook URL, then `viber_reconnect_inbound` |
 | `invalidUrl` | Viber cannot reach your URL over HTTPS with a trusted certificate |

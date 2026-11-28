@@ -1,5 +1,5 @@
 {
-  "name": "viber-connector",
+  "name": "connector-for-viber",
   "version": "0.2.0",
   "description": "Unofficial Viber connector. Bot accounts: read what people send to your Viber bot and reply, send media, locations and contact cards, or broadcast to subscribers, using the official Viber Bot API with your own token. Personal accounts: Claude drafts the message and opens it in Viber's share dialog; you pick the chat and press Send. Not affiliated with Rakuten Viber.",
   "author": {

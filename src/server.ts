@@ -1,5 +1,5 @@
 /**
- * Viber connector for Claude: a local MCP server (stdio) with no runtime
+ * Connector for Viber: a local MCP server for Claude (stdio) with no runtime
  * dependencies.
  *
  * - Bot accounts, over the official Viber REST Bot API: send text, media,
@@ -22,7 +22,7 @@ import { ViberClient, type Sender } from './viber-api.js'
 declare const __VERSION__: string
 const VERSION = typeof __VERSION__ === 'string' ? __VERSION__ : '0.0.0-dev'
 
-const log = (msg: string) => process.stderr.write(`viber-connector: ${msg}\n`)
+const log = (msg: string) => process.stderr.write(`connector-for-viber: ${msg}\n`)
 
 process.on('unhandledRejection', err => log(`unhandled rejection: ${err}`))
 process.on('uncaughtException', err => log(`uncaught exception: ${err}`))
@@ -66,7 +66,7 @@ const INSTRUCTIONS =
   "draft the text with the user and use viber_share_draft, which opens Viber's share dialog so the user picks the chat and presses Send."
 
 const server = new StdioMcpServer(
-  { name: 'viber-connector', title: 'Viber Connector', version: VERSION },
+  { name: 'connector-for-viber', title: 'Connector for Viber', version: VERSION },
   INSTRUCTIONS,
   buildTools({ cfg, client, store, inbound, sender, version: VERSION }),
   log,

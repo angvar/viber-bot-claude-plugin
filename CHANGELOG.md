@@ -4,7 +4,7 @@
 
 Reworked for the Claude plugin directory.
 
-- Renamed to **viber-connector**, published by AVSec Advisory. The marketplace is now `avsec-plugins`.
+- Renamed to **connector-for-viber**, published by AVSec Advisory. The marketplace is now `avsec-plugins`.
 - The plugin lives in `plugin/`; build and test files stay outside it.
 - The server has no runtime dependencies (its own small MCP layer) and is 57 KiB instead of 1.3 MB.
 - Reads only its own settings (`CLAUDE_PLUGIN_OPTION_*`, `CLAUDE_PLUGIN_DATA`). The `.env` fallback is gone.
