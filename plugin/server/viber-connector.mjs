@@ -1,4 +1,4 @@
-// viber-connector v0.2.0. Built from src/ by scripts/build.mjs (https://github.com/angvar/viber-bot-claude-plugin). Do not edit.
+// viber-connector v0.2.0. Built from src/ by scripts/build.mjs in the plugin's source repository. Do not edit.
 
 // src/config.ts
 import { chmodSync, mkdirSync } from "node:fs";
@@ -593,7 +593,7 @@ var InboundManager = class {
   stopping = false;
   state;
   get localUrl() {
-    return `http://${this.cfg.host}:${this.cfg.port}`;
+    return `http://127.0.0.1:${this.cfg.port}`;
   }
   status() {
     return { ...this.state };

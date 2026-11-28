@@ -51,7 +51,8 @@ export class InboundManager {
   }
 
   get localUrl(): string {
-    return `http://${this.cfg.host}:${this.cfg.port}`
+    // Always loopback: the listener binds to 127.0.0.1 only.
+    return `http://127.0.0.1:${this.cfg.port}`
   }
 
   status(): InboundStatus {

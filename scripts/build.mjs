@@ -17,7 +17,7 @@ await build({
   minify: false,
   legalComments: 'none',
   define: { __VERSION__: JSON.stringify(pkg.version) },
-  banner: { js: `// viber-connector v${pkg.version}. Built from src/ by scripts/build.mjs (https://github.com/angvar/viber-bot-claude-plugin). Do not edit.` },
+  banner: { js: `// viber-connector v${pkg.version}. Built from src/ by scripts/build.mjs in the plugin's source repository. Do not edit.` },
   logLevel: 'warning',
 })
 
