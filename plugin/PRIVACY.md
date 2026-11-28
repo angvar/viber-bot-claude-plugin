@@ -1,12 +1,12 @@
-# Privacy Policy: Viber Bot connector for Claude
+# Privacy Policy: Viber Connector for Claude
 
 *Last updated: 28 November 2026*
 
-This policy covers the **Viber Bot connector for Claude** ("the connector"), an open-source plugin that runs on your own computer. It is unofficial and not affiliated with Rakuten Viber or Anthropic.
+This policy covers the **Viber Connector for Claude** ("the connector"), an open-source plugin that runs on your own computer. It is unofficial and not affiliated with Rakuten Viber or Anthropic.
 
 ## Who is responsible
 
-The connector has no server and its developer receives no data from it. **You**, the person who installs it and operates the Viber bot, decide what is processed. You are responsible towards the people who message your bot, for example as data controller under the GDPR.
+The connector has no server and its publisher, AVSec Advisory, receives no data from it. **You**, the person who installs it and operates the Viber bot, decide what is processed. You are responsible towards the people who message your bot, for example as data controller under the GDPR.
 
 ## What data the connector handles
 
@@ -23,7 +23,7 @@ The connector registers its webhook with `send_photo: false`, so profile photos 
 
 ## Where data is stored and for how long
 
-- **Token:** in Claude's plugin settings, which use the operating system's secure credential store. If you choose the fallback, it is in a `.env` file you create in the plugin data folder, restricted to your user (mode `0600`).
+- **Token:** in Claude Code's plugin settings, which use the operating system's secure credential store. The connector never writes it to disk.
 - **Inbox:** `events.jsonl` and `read-state.json` in the plugin's private data folder (normally `~/.claude/plugins/data/<plugin-id>/`). The folder is mode `0700` and the files `0600`.
 - **Retention:** records older than the *Keep messages for (days)* setting (default 30, range 1 to 3650) are deleted automatically. The file is also capped at 20,000 records.
 - **Deletion:** uninstalling the plugin removes its data folder. You can also delete `events.jsonl` at any time, and `viber_remove_webhook` stops Viber from sending further events.

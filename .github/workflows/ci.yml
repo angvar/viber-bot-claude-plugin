@@ -21,4 +21,4 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - name: Committed bundle matches source
-        run: git diff --exit-code -- dist/server.mjs
+        run: git diff --exit-code -- plugin/server/viber-connector.mjs

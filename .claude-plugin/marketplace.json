@@ -1,16 +1,16 @@
 {
-  "name": "viber-bot-marketplace",
+  "name": "avsec-plugins",
   "owner": {
-    "name": "angvar",
-    "url": "https://github.com/angvar"
+    "name": "AVSec Advisory",
+    "url": "https://avsecadvisory.eu"
   },
   "metadata": {
-    "description": "Unofficial Viber Bot connector for Claude."
+    "description": "Claude plugins from AVSec Advisory."
   },
   "plugins": [
     {
-      "name": "viber-bot",
-      "source": "./",
+      "name": "viber-connector",
+      "source": "./plugin",
       "description": "Answer messages sent to your Viber bot from Claude, and draft personal Viber messages that you send with one tap.",
       "category": "communication"
     }

@@ -85,7 +85,7 @@ export class InboundManager {
       if (!/^https:\/\//i.test(publicUrl)) return { kind: 'none', role: 'error', detail: 'public_webhook_url must start with https:// (Viber requires a trusted TLS certificate).' }
       return { kind: 'url', url: publicUrl }
     }
-    const bin = findCloudflared(this.cfg.cloudflaredBin)
+    const bin = findCloudflared()
     if (!bin) {
       const detail =
         'cloudflared is not installed, so there is no public HTTPS address for Viber to deliver messages to. ' +

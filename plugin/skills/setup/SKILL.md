@@ -1,9 +1,9 @@
 ---
 name: setup
-description: Set up or troubleshoot the Viber Bot connector - get a bot token, enter it in the plugin settings, turn on receiving (Cloudflare quick tunnel or your own HTTPS URL), and check that everything works. Use when the user asks to connect Viber, set up the Viber bot, or when a viber_* tool reports a setup problem.
+description: Set up or troubleshoot the Viber Connector's bot features - get a bot token, enter it in the plugin settings, turn on receiving (Cloudflare quick tunnel or your own HTTPS URL), and check that everything works. Use when the user asks to connect Viber, set up the Viber bot, or when a viber_* tool reports a setup problem.
 ---
 
-# Set up the Viber Bot connector
+# Set up the Viber Connector
 
 This plugin works with a **Viber bot account** through the official Viber Bot API. It cannot read or send from a personal Viber account. Say so plainly if the user expects personal chats.
 
@@ -18,8 +18,8 @@ Start by calling `viber_get_status`. It tells you which of the steps below are s
 
 Never ask the user to paste the token into the chat. Have them enter it in the plugin settings, which keep it in the system's secure storage:
 
-- Claude Code: run `/plugin`, open **viber-bot**, choose **Configure**, paste the token, then restart the session (or run `/plugin configure viber-bot@<marketplace>`).
-- Hosts without plugin settings: the user creates the file named in `viber_get_status` (`inbox_dir`/.env) themselves, containing one line `VIBER_AUTH_TOKEN=<token>`, readable only by them (`chmod 600`).
+- Claude Code: run `/plugin`, open **viber-connector**, choose **Configure**, paste the token, then restart the session (or run `/plugin configure viber-connector@<marketplace>`).
+- Cowork cannot show plugin settings yet, so the bot tools need Claude Code. `viber_share_draft` works everywhere without a token.
 
 ## 3. Turn on receiving (optional, needed to read messages)
 

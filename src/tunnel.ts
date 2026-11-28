@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { existsSync } from 'node:fs'
+import { childEnv } from './env.js'
 
 /**
  * Optional public HTTPS endpoint via a Cloudflare quick tunnel
@@ -10,8 +11,7 @@ import { existsSync } from 'node:fs'
 
 const COMMON_PATHS = ['/opt/homebrew/bin/cloudflared', '/usr/local/bin/cloudflared', '/usr/bin/cloudflared']
 
-export function findCloudflared(explicit?: string): string | undefined {
-  if (explicit) return existsSync(explicit) ? explicit : undefined
+export function findCloudflared(): string | undefined {
   for (const dir of (process.env.PATH ?? '').split(process.platform === 'win32' ? ';' : ':')) {
     if (!dir) continue
     for (const name of process.platform === 'win32' ? ['cloudflared.exe'] : ['cloudflared']) {
@@ -31,6 +31,7 @@ export interface Tunnel {
 export function startQuickTunnel(bin: string, localUrl: string, timeoutMs = 45_000): Promise<Tunnel> {
   const child = spawn(bin, ['tunnel', '--no-autoupdate', '--url', localUrl], {
     stdio: ['ignore', 'pipe', 'pipe'],
+    env: childEnv(),
   })
   const stop = () => {
     if (child.exitCode === null && !child.killed) child.kill('SIGTERM')

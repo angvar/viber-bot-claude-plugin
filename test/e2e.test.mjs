@@ -1,8 +1,10 @@
-// End-to-end test: runs the built server (dist/server.mjs) over stdio against a
-// mock Viber API, and drives its webhook listener with signed callbacks.
+// End-to-end test: runs the built server (plugin/server/viber-connector.mjs) over
+// stdio with the official MCP SDK client, against a mock Viber API, and drives
+// its webhook listener with signed callbacks. Helper programs (open, pbcopy,
+// cloudflared...) are replaced by stand-ins placed first on PATH.
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createServer as netServer } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -12,7 +14,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 
 const TOKEN = 'test-token-123'
-const SERVER = new URL('../dist/server.mjs', import.meta.url).pathname
+const SERVER = new URL('../plugin/server/viber-connector.mjs', import.meta.url).pathname
 const BIG_TOKEN = '5741311803571721087' // > 2^53, must survive as an exact string
 
 const freePort = () =>
@@ -67,16 +69,34 @@ const mock = createServer(async (req, res) => {
   }
 })
 
+// ---- stand-in helper programs ---------------------------------------------
+const logDir = mkdtempSync(join(tmpdir(), 'viber-fake-'))
+const fakeBin = mkdtempSync(join(tmpdir(), 'viber-bin-'))
+const cfBin = mkdtempSync(join(tmpdir(), 'viber-cf-'))
+function script(dir, name, body) {
+  writeFileSync(join(dir, name), `#!/bin/sh\n${body}\n`)
+  chmodSync(join(dir, name), 0o755)
+}
+for (const name of ['open', 'xdg-open']) script(fakeBin, name, `printf '%s\\n' "$1" >> '${logDir}/open.log'`)
+for (const name of ['pbcopy', 'wl-copy']) script(fakeBin, name, `cat > '${logDir}/clipboard.log'`)
+script(cfBin, 'cloudflared', [
+  'echo "INF Requesting new quick Tunnel on trycloudflare.com..." >&2',
+  'echo "INF |  https://fake-tunnel-test.trycloudflare.com  |" >&2',
+  'exec sleep 600',
+].join('\n'))
+const REAL_CLOUDFLARED = ['/opt/homebrew/bin/cloudflared', '/usr/local/bin/cloudflared', '/usr/bin/cloudflared'].some(p => existsSync(p))
+
 // ---- helpers -------------------------------------------------------------
-const stateDirs = []
+const stateDirs = [logDir, fakeBin, cfBin]
 const clients = []
-async function startServer(extraEnv = {}) {
+async function startServer(extraEnv = {}, { withCloudflared = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'viber-test-'))
   stateDirs.push(dir)
+  const path = [fakeBin, ...(withCloudflared ? [cfBin] : []), process.env.PATH].join(':')
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [SERVER],
-    env: { PATH: process.env.PATH, HOME: process.env.HOME, VIBER_STATE_DIR: dir, ...extraEnv },
+    env: { PATH: path, HOME: process.env.HOME, CLAUDE_PLUGIN_DATA: dir, ...extraEnv },
     stderr: 'pipe',
   })
   const client = new Client({ name: 'e2e', version: '1.0.0' })
@@ -118,22 +138,17 @@ async function deliver(evt, { signature } = {}) {
 
 let main
 let apiBase
-const logDir = mkdtempSync(join(tmpdir(), 'viber-fake-'))
-stateDirs.push(logDir)
 before(async () => {
   await new Promise(r => mock.listen(0, '127.0.0.1', r))
   apiBase = `http://127.0.0.1:${mock.address().port}/pa`
   listenerPort = await freePort()
   main = await startServer({
-    VIBER_AUTH_TOKEN: TOKEN,
-    VIBER_API_BASE: apiBase,
-    VIBER_INBOUND: 'url',
-    VIBER_PUBLIC_URL: 'https://example.test/hook',
-    VIBER_PORT: String(listenerPort),
-    VIBER_WELCOME_MESSAGE: 'Welcome! How can we help?',
-    VIBER_OPEN_COMMAND: new URL('./fixtures/fake-open.sh', import.meta.url).pathname,
-    VIBER_CLIPBOARD_COMMAND: new URL('./fixtures/fake-clipboard.sh', import.meta.url).pathname,
-    FAKE_LOG_DIR: logDir,
+    CLAUDE_PLUGIN_OPTION_AUTH_TOKEN: TOKEN,
+    VIBER_TEST_API_BASE: apiBase,
+    CLAUDE_PLUGIN_OPTION_INBOUND_MODE: 'url',
+    CLAUDE_PLUGIN_OPTION_PUBLIC_WEBHOOK_URL: 'https://example.test/hook',
+    CLAUDE_PLUGIN_OPTION_WEBHOOK_PORT: String(listenerPort),
+    CLAUDE_PLUGIN_OPTION_WELCOME_MESSAGE: 'Welcome! How can we help?',
   })
   await waitFor(async () => (await call(main.client, 'viber_get_status')).json.inbound.role === 'listener')
 })
@@ -145,7 +160,7 @@ after(async () => {
 })
 
 // ---- tests -----------------------------------------------------------------
-test('lists 13 tools, each with a title and the right hint', async () => {
+test('lists 14 tools, each with a title and the right hint', async () => {
   const { tools } = await main.client.listTools()
   assert.equal(tools.length, 14)
   for (const t of tools) {
@@ -294,7 +309,7 @@ test('unsubscribe is reflected', async () => {
 })
 
 test('a second session stands by and reads the same inbox', async () => {
-  const second = await startServer({ VIBER_AUTH_TOKEN: TOKEN, VIBER_API_BASE: apiBase, VIBER_INBOUND: 'url', VIBER_PUBLIC_URL: 'https://example.test/hook', VIBER_PORT: String(listenerPort), VIBER_STATE_DIR: main.dir })
+  const second = await startServer({ CLAUDE_PLUGIN_OPTION_AUTH_TOKEN: TOKEN, VIBER_TEST_API_BASE: apiBase, CLAUDE_PLUGIN_OPTION_INBOUND_MODE: 'url', CLAUDE_PLUGIN_OPTION_PUBLIC_WEBHOOK_URL: 'https://example.test/hook', CLAUDE_PLUGIN_OPTION_WEBHOOK_PORT: String(listenerPort), CLAUDE_PLUGIN_DATA: main.dir })
   const st = await waitFor(async () => {
     const s = (await call(second.client, 'viber_get_status')).json.inbound
     return s.role === 'standby' ? s : null
@@ -305,7 +320,7 @@ test('a second session stands by and reads the same inbox', async () => {
 })
 
 test('without a token, tools explain setup instead of failing', async () => {
-  const bare = await startServer({ VIBER_API_BASE: apiBase })
+  const bare = await startServer({ VIBER_TEST_API_BASE: apiBase })
   const st = await call(bare.client, 'viber_get_status')
   assert.equal(st.json.connector.token_configured, false)
   assert.match(st.json.setup, /\/plugin/)
@@ -327,8 +342,7 @@ test('cloudflared mode: starts a tunnel and registers its URL', async () => {
   const prevListener = listenerPort
   listenerPort = port // the mock pings this port when set_webhook is called
   try {
-    const fake = new URL('./fixtures/fake-cloudflared.sh', import.meta.url).pathname
-    const s = await startServer({ VIBER_AUTH_TOKEN: TOKEN, VIBER_API_BASE: apiBase, VIBER_INBOUND: 'cloudflared', VIBER_CLOUDFLARED_BIN: fake, VIBER_PORT: String(port) })
+    const s = await startServer({ CLAUDE_PLUGIN_OPTION_AUTH_TOKEN: TOKEN, VIBER_TEST_API_BASE: apiBase, CLAUDE_PLUGIN_OPTION_INBOUND_MODE: 'cloudflared', CLAUDE_PLUGIN_OPTION_WEBHOOK_PORT: String(port) }, { withCloudflared: true })
     const st = await waitFor(async () => {
       const x = (await call(s.client, 'viber_get_status')).json.inbound
       return x.role === 'listener' ? x : null
@@ -340,8 +354,8 @@ test('cloudflared mode: starts a tunnel and registers its URL', async () => {
   }
 })
 
-test('auto mode without cloudflared or URL: send-only with clear guidance', async () => {
-  const s = await startServer({ VIBER_AUTH_TOKEN: TOKEN, VIBER_API_BASE: apiBase, VIBER_INBOUND: 'auto', VIBER_CLOUDFLARED_BIN: '/nonexistent/cloudflared', VIBER_PORT: String(await freePort()) })
+test('auto mode without cloudflared or URL: send-only with clear guidance', { skip: REAL_CLOUDFLARED && 'a real cloudflared is installed here' }, async () => {
+  const s = await startServer({ CLAUDE_PLUGIN_OPTION_AUTH_TOKEN: TOKEN, VIBER_TEST_API_BASE: apiBase, CLAUDE_PLUGIN_OPTION_INBOUND_MODE: 'auto', CLAUDE_PLUGIN_OPTION_WEBHOOK_PORT: String(await freePort()) })
   const st = await waitFor(async () => {
     const x = (await call(s.client, 'viber_get_status')).json.inbound
     return x.role !== 'starting' ? x : null
@@ -371,8 +385,28 @@ test('personal share draft opens Viber\'s share dialog and never sends', async (
 })
 
 test('personal share draft works without a bot token', async () => {
-  const bare = await startServer({ VIBER_OPEN_COMMAND: new URL('./fixtures/fake-open.sh', import.meta.url).pathname, FAKE_LOG_DIR: logDir })
+  const bare = await startServer({})
   const r = await call(bare.client, 'viber_share_draft', { text: 'no token needed' })
   assert.equal(r.isError, false)
   assert.equal(r.json.opened, true)
+})
+
+test('rejects invalid arguments and unknown tools cleanly', async () => {
+  const bad = await call(main.client, 'viber_send_text', { user_id: 'u1', text: '' })
+  assert.equal(bad.isError, true)
+  assert.match(bad.text, /text must be at least 1 characters/)
+  const extra = await call(main.client, 'viber_mark_read', { user_id: 'u1', surprise: true })
+  assert.equal(extra.isError, true)
+  assert.match(extra.text, /not a known parameter/)
+  await assert.rejects(main.client.callTool({ name: 'viber_nope', arguments: {} }), /Unknown tool/)
+})
+
+test('helper programs never receive the bot token', async () => {
+  // The stand-in open records its environment once; the token must not be in it.
+  script(fakeBin, 'open', `env > '${logDir}/open-env.log'; printf '%s\\n' "$1" >> '${logDir}/open.log'`)
+  script(fakeBin, 'xdg-open', `env > '${logDir}/open-env.log'; printf '%s\\n' "$1" >> '${logDir}/open.log'`)
+  await call(main.client, 'viber_share_draft', { text: 'env check' })
+  const env = readFileSync(join(logDir, 'open-env.log'), 'utf8')
+  assert.ok(!env.includes(TOKEN))
+  assert.ok(!env.includes('CLAUDE_PLUGIN_OPTION'))
 })

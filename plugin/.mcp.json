@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "viber": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/viber-connector.mjs"],
+      "env": {
+        "CLAUDE_PLUGIN_OPTION_AUTH_TOKEN": "${user_config.auth_token}",
+        "CLAUDE_PLUGIN_OPTION_SENDER_NAME": "${user_config.sender_name}",
+        "CLAUDE_PLUGIN_OPTION_INBOUND_MODE": "${user_config.inbound_mode}",
+        "CLAUDE_PLUGIN_OPTION_PUBLIC_WEBHOOK_URL": "${user_config.public_webhook_url}",
+        "CLAUDE_PLUGIN_OPTION_WEBHOOK_PORT": "${user_config.webhook_port}",
+        "CLAUDE_PLUGIN_OPTION_RETENTION_DAYS": "${user_config.retention_days}",
+        "CLAUDE_PLUGIN_OPTION_WELCOME_MESSAGE": "${user_config.welcome_message}"
+      }
+    }
+  }
+}
