@@ -1,0 +1,69 @@
+{
+  "name": "viber-bot",
+  "version": "0.1.0",
+  "description": "Unofficial Viber connector. Bot accounts: read what people send to your Viber bot and reply, send media, locations and contact cards, or broadcast to subscribers, using the official Viber Bot API with your own token. Personal accounts: Claude drafts the message and opens it in Viber's share dialog; you pick the chat and press Send. Not affiliated with Rakuten Viber.",
+  "author": {
+    "name": "angvar",
+    "url": "https://github.com/angvar"
+  },
+  "homepage": "https://github.com/angvar/viber-bot-claude-plugin",
+  "repository": "https://github.com/angvar/viber-bot-claude-plugin",
+  "license": "MIT",
+  "keywords": [
+    "viber",
+    "messaging",
+    "chatbot",
+    "customer-support",
+    "personal-messaging",
+    "mcp"
+  ],
+  "userConfig": {
+    "auth_token": {
+      "type": "string",
+      "title": "Viber bot token",
+      "description": "Your bot's authentication token (Viber Partners portal > your bot > Info, or in the Viber app: More > Settings > Bots > Edit Info > Your app key). Stored in secure storage.",
+      "sensitive": true,
+      "default": ""
+    },
+    "sender_name": {
+      "type": "string",
+      "title": "Sender name",
+      "description": "Name shown on messages the bot sends (max 28 characters). Leave empty to use the bot's own name.",
+      "default": ""
+    },
+    "inbound_mode": {
+      "type": "string",
+      "title": "Receiving mode",
+      "description": "How Viber reaches this computer: auto (use public_webhook_url if set, otherwise a free Cloudflare quick tunnel if cloudflared is installed), cloudflared, url, or off (send only).",
+      "default": "auto"
+    },
+    "public_webhook_url": {
+      "type": "string",
+      "title": "Public webhook URL (optional)",
+      "description": "Your own HTTPS address that forwards to http://127.0.0.1:<webhook port>. Leave empty to use a Cloudflare quick tunnel.",
+      "default": ""
+    },
+    "webhook_port": {
+      "type": "number",
+      "title": "Local webhook port",
+      "description": "Loopback port for the webhook listener.",
+      "default": 8787,
+      "min": 1024,
+      "max": 65535
+    },
+    "retention_days": {
+      "type": "number",
+      "title": "Keep messages for (days)",
+      "description": "Messages in the local inbox older than this are deleted.",
+      "default": 30,
+      "min": 1,
+      "max": 3650
+    },
+    "welcome_message": {
+      "type": "string",
+      "title": "Automatic welcome message (optional)",
+      "description": "Sent automatically when someone opens a chat with the bot while this connector is receiving. Leave empty for none.",
+      "default": ""
+    }
+  }
+}

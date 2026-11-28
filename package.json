@@ -1,0 +1,26 @@
+{
+  "name": "viber-bot-claude-plugin",
+  "version": "0.1.0",
+  "description": "Unofficial Viber Bot connector for Claude: send and receive Viber bot messages from Claude.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test test/",
+    "check": "npm run typecheck && npm test && claude plugin validate --strict ."
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  }
+}
